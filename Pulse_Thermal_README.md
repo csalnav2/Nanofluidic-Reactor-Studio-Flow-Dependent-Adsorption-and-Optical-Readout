@@ -1,0 +1,33 @@
+# Optical pulse envelopes at matched average power: nanofluidics sensitivity
+
+This independent simulation asks whether **temporal heating** alone distinguishes square, triangular and Gaussian pulse envelopes from continuous-wave (CW) illumination. It is not a measured temperature, an ammonia reaction/yield prediction, a binding calibration, a pulse-driven state-transition model, or a change to the GitHub collaboration preview.
+
+## Main result
+
+The linear heat model gives **the same cycle-mean temperature** for all non-dark conditions at the same assumed absorbed average power. Pulses may raise the peak temperature. Temperature-sensitive outputs can respond to the fluctuations rather than just the mean.
+
+Example only: **1× modeled flow, +2 K mean-heating stress case, thermal time constant 10 ms, 1 Hz, 10% pulse FWHM**, with the hypothetical exothermic liquid binding model. T starts at 298 K in the dark reference; all lit cases have mean 300 K.
+
+| Envelope | Peak T (K) | Added period-mean NH₃ internal ΔQ/Q₀ vs CW (percentage points) | Mean liquid-site occupancy change vs CW at fixed local C (percentage points) |
+|---|---:|---:|---:|
+| CW | 300.00 | 0 | 0 |
+| Square | 318.00 | +0.01942 | −2.576 |
+| Triangular | 316.61 | +0.01330 | −1.611 |
+| Gaussian | 316.32 | +0.01325 | −1.623 |
+
+At 100 Hz with the same illustrative thermal time constant, the square case peaks at 301.01 K and changes average site occupancy by −0.0148 percentage points. At the low-heating +0.05 K (1×) setting, the **largest** dynamic occupancy difference across this sweep was only 0.00331 percentage points. For the kinetic-only model, same activation energies scale on/off rates together: binding turnover can change, but occupancy and the imposed site isotherm do not. CW-vs-pulse differences at the low-heating end should be interpreted within model assumptions, not as evidence of measurable gains.
+
+To show why a temperature-averaged rate can behave differently from a thermal partition sum, an independent illustrative Arrhenius proxy with a 100 kJ/mol barrier gave +0.728 in units of the dark rate for the square example (CW 1.309× dark, square 2.037× dark). This proxy is **not assigned to ammonia formation, any elementary step, or a specific material**. Actual reaction rates also require activities, mechanism, conversion and temperature-dependent parameters. The calculations do not infer a reaction rate from the absolute internal partition function.
+
+## Conditions and model
+
+1. **Pulse width and power.** For 1, 10 and 100 Hz, use 10% and 30% of the period as the envelope FWHM. The triangle drops to zero at ±FWHM around its center; the Gaussian is periodized. Normalize the waveform so its mean incident power is one, assuming linear, shape-independent absorptance. Peak power is deliberately **not** matched. Each comparison has a CW control at the same average power; dark has zero. Results are conditional on peak powers staying in a regime where that absorptance and the thermal response remain linear. No temporal pulse-width label here refers to the transverse Gaussian/LG/HG beam mode.
+2. **Thermal proxy.** For normalized waveform p, integrate d(ΔT)/dt = [ΔT̄ p(t) − ΔT]/τ in periodic steady state. This implies mean ΔT = ΔT̄ for every non-dark waveform. The 0.05 K and 2 K mean rises at 1× are assumptions inherited from the earlier liquid sensitivity study, not estimates made from optical wattage. Match its flow-cooling proxy with ΔT̄ = ΔT₁×·2/(1+U/U₁×) at 0.25×, 1× and 4×. Independently sweep effective τ = 1, 10 and 100 ms. As an order-of-magnitude motivation, t≈ℓ²/α with an assumed α≈10⁻⁷ m²/s gives ℓ≈10–100 µm; these are effective surroundings, not a claim about thermal relaxation across a 100 nm bore. τ and mean heating are varied independently as sensitivity knobs, not jointly inferred device parameters.
+3. **Gas-only calculation.** Reuse molecular parameters and thermal rotational–vibrational model from the existing dashboard for N₂, H₂ and NH₃. Report cycle means of Q(T)/Q(298 K)−1, not Q evaluated at mean temperature, assuming internal degrees of freedom equilibrate at the imposed T quickly enough. The temperature waveform is hypothetical; no heat transfer between gas and liquid modules is asserted. No nonthermal pumping, transition-resonant light absorption, saturation, photochemistry, or vibrational relaxation model is present. Independent illustrative thermal rate proxies use 50 and 100 kJ/mol barriers and no chemical identification.
+4. **Liquid-only calculation.** Reuse the earlier 298 K rate baseline, 40 kJ/mol on barrier, and 40/65/15 kJ/mol off barriers (kinetic-only / exothermic / endothermic scenarios). Rate scaling is Arrhenius. The dynamic occupancy calculation solves a separate representative local site, with fixed free concentration of 0.06 mol/m³ and a truly periodic response, not a one-pass finite-volume run. The reported fixed-concentration fast-drive limit uses mean on/off rates. The apparent Langmuir and Freundlich fits describe the cycle-average of instantaneous equilibrium occupancies across concentration, valid as a **quasi-static comparator** only; temperature-modulated flow need not reach such equilibrium. Fits use the same six training and two held-out points. They are not a device isotherm or evidence that Freundlich describes kinetics.
+
+## Reproduce and verify
+
+Install NumPy and SciPy, then run `OPENBLAS_NUM_THREADS=1 python run_pulse_thermal.py`. Results contain 1,296 rows (432 thermal conditions including controls × 3 binding assumptions) and 10,368 concentration/fit rows. Dark and CW repeats are deliberate matched controls and not independent data. The script integrates each forcing-bin average exactly (including edges), solves the periodic transient and checks conservation of the cycle mean, pulse normalization, periodicity, and kinetic-only occupancy. Nonlinear readouts use bin-midpoint temperature. Repeating at 1,024 and 2,048 bins changed the mean temperature by at most 1.2×10⁻¹³ K, peak by 0.0031 K, the NH₃ mean ΔQ/Q₀ by 0.000064 percentage points, and dynamic occupancy by 0.0082 percentage points across all conditions. (Worst-case differences are dominated by the stress cases.) The code does not draw a detection limit from numerical convergence.
+
+**Next bench check, if pursued:** log liquid temperature or a calibrated thermal proxy versus time under dark/CW/pulses, establish actual incident and absorbed power, then compare binding and optical readout at matched mean temperature and quantify their uncertainties. If the camera or detector samples only part of the optical cycle, distinguish a sampling artifact from a mean effect.
